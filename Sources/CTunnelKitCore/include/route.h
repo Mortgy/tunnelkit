@@ -61,6 +61,16 @@
  * $FreeBSD: src/sys/net/route.h,v 1.36.2.1 2000/08/16 06:14:23 jayanth Exp $
  */
 
+// On macOS, <net/route.h> is a public system header that already defines
+// rt_metrics, rt_msghdr2, and rt_addrinfo. macOS 26 SDK promotes these into
+// a Clang module (Darwin.net.route), causing type-incompatibility errors when
+// TunnelKit's private copy is compiled alongside the SDK header.
+// Defer to the system header on macOS; use the embedded copy on iOS/simulator
+// where <net/route.h> is private and not part of the public SDK.
+#if TARGET_OS_OSX
+#include <net/route.h>
+#else
+
 #ifndef _NET_ROUTE_H_
 #define _NET_ROUTE_H_
 #include <sys/appleapiopts.h>
@@ -255,3 +265,4 @@ struct rt_addrinfo {
 
 
 #endif /* _NET_ROUTE_H_ */
+#endif /* TARGET_OS_OSX */
